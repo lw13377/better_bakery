@@ -25,7 +25,7 @@ const NAVBAR_HTML = `
   </div>
 </nav>
 <div id="cart-overlay" class="cart-overlay"></div>
-<aside id="cart-sidebar" class="cart-sidebar" aria-label="Shopping cart">
+<aside id="cart-sidebar" class="cart-sidebar" role="dialog" aria-modal="true" aria-label="Shopping cart">
   <div class="cart-header">
     <h3>Your Bag</h3>
     <button class="cart-close" id="cart-close" aria-label="Close cart">×</button>
@@ -81,8 +81,8 @@ if (footerRoot) footerRoot.innerHTML = FOOTER_HTML;
 // Highlight active nav link based on current page filename
 document.querySelectorAll('.nav-links a[data-page]').forEach(a => {
   const page = a.dataset.page;
-  const path = window.location.pathname;
-  const isHome = (page === 'home' && (path.endsWith('index.html') || path.endsWith('/') || path === ''));
-  const isOther = page !== 'home' && path.includes(page);
+  const filename = window.location.pathname.split('/').pop();
+  const isHome = page === 'home' && (filename === 'index.html' || filename === '' || filename === '/');
+  const isOther = page !== 'home' && filename === `${page}.html`;
   if (isHome || isOther) a.classList.add('active');
 });
