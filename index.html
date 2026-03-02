@@ -219,12 +219,12 @@
   <div class="hero-content">
     <div class="hero-badge">
       FRESHLY<br>BAKED<br>DAILY!
-      <small>★ ★ ★</small>
+      <span aria-hidden="true">★ ★ ★</span>
     </div>
     <h1 class="hero-h1">Experience <span class="gold-text">Sweet</span> Perfection</h1>
     <p class="hero-sub">Artisan Breads &amp; Daily Delights</p>
     <div class="hero-cta-group">
-      <a href="menu.html" class="btn-gold">Order Now</a>
+      <a href="cart.html" class="btn-gold">Order Now</a>
       <a href="menu.html" class="btn-outline">Explore Menu</a>
     </div>
   </div>
@@ -327,6 +327,9 @@
 
 <div id="footer-root"></div>
 
+<!-- Script load order matters: main.js must load first (defines cart functions),
+     components.js second (injects navbar/footer DOM), menu-data.js third (defines MENU_DATA).
+     Do NOT add defer/async to these scripts without refactoring the initialization order. -->
 <script src="main.js"></script>
 <script src="components.js"></script>
 <script src="menu-data.js"></script>
@@ -334,36 +337,36 @@
   // Render 4 featured items from MENU_DATA (items at specific interesting indices)
   function renderFeatured() {
     if (typeof MENU_DATA === 'undefined') return;
-    // Pick one from each of first 4 categories for variety
-    const picks = [0, 6, 12, 18]; // sourdough, classic croissant, choc lava, vanilla cupcake
+    // Select by stable item IDs - one from each of the first 4 categories
+    const FEATURED_IDS = ['b1', 'c1', 'k1', 'u1'];
+    const featuredItems = FEATURED_IDS.map(id => MENU_DATA.find(item => item.id === id)).filter(Boolean);
     const grid = document.getElementById('featured-grid');
     if (!grid) return;
-    grid.innerHTML = picks.map(idx => {
-      const item = MENU_DATA[idx];
+    grid.innerHTML = featuredItems.map((item, idx) => {
       if (!item) return '';
       return `
         <div class="menu-card fade-up">
           <div class="menu-card-img">
-            <img src="${item.img}" alt="${item.name}" loading="lazy">
+            <img src="${escapeHtml(item.img)}" alt="${escapeHtml(item.name)}" loading="lazy">
           </div>
           <div class="menu-card-body">
-            <div class="menu-card-category">${item.category}</div>
-            <div class="menu-card-name">${item.name}</div>
-            <div class="menu-card-desc">${item.desc}</div>
+            <div class="menu-card-category">${escapeHtml(item.category)}</div>
+            <div class="menu-card-name">${escapeHtml(item.name)}</div>
+            <div class="menu-card-desc">${escapeHtml(item.desc)}</div>
             <div class="menu-card-footer">
               <span class="menu-card-price">$${item.price.toFixed(2)}</span>
-              <button class="btn-add" data-idx="${idx}">Add to Bag</button>
+              <button class="btn-add" data-idx="${escapeHtml(String(idx))}">Add to Bag</button>
             </div>
           </div>
         </div>
       `;
     }).join('');
 
-    // Event delegation for add-to-bag buttons
-    grid.addEventListener('click', e => {
+    // Event delegation via onclick (prevents listener stacking on repeated calls)
+    grid.onclick = e => {
       const btn = e.target.closest('.btn-add[data-idx]');
       if (!btn) return;
-      const item = MENU_DATA[parseInt(btn.dataset.idx)];
+      const item = featuredItems[parseInt(btn.dataset.idx)];
       if (!item) return;
       addToCart(item);
       btn.classList.add('added');
@@ -373,10 +376,7 @@
         btn.textContent = 'Add to Bag';
       }, 1800);
       openCart();
-    });
-
-    // Re-init scroll animations for dynamically added cards
-    if (typeof initScrollAnimations === 'function') initScrollAnimations();
+    };
   }
 
   function handleNewsletter(e) {
