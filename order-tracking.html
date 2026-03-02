@@ -118,10 +118,12 @@
 <script src="main.js"></script>
 <script src="components.js"></script>
 <script>
-  // ---- Parse order number from URL ----
+  // ---- Parse and validate order number from URL ----
   const params = new URLSearchParams(window.location.search);
   const rawOrder = params.get('order');
-  const orderNum = rawOrder ? decodeURIComponent(rawOrder) : 'BB-00000';
+  const decoded = rawOrder ? decodeURIComponent(rawOrder) : '';
+  // Only accept valid BB-XXXXX format to prevent content spoofing
+  const orderNum = /^BB-\d{4,6}$/.test(decoded) ? decoded : 'BB-00000';
   document.getElementById('order-display').textContent = 'Order #' + orderNum;
 
   // ---- Countdown timer (20 min demo) ----
@@ -164,13 +166,15 @@
     statusEl.style.color = 'var(--gold)';
   }, 8000);
 
-  // Step 3 → 4: after 16 seconds
+  // Step 3 → 4: after 16 seconds (brief active state then done)
   setTimeout(() => {
     setStepDone(document.getElementById('step-ready'));
-    setStepDone(document.getElementById('step-done'));
+    setStepActive(document.getElementById('step-done'));
     const statusEl = document.getElementById('status-text');
     statusEl.textContent = 'Delivered! Enjoy 🎉';
     statusEl.style.color = 'var(--gold-light)';
+    // Transition step-done to done after a brief pause
+    setTimeout(() => setStepDone(document.getElementById('step-done')), 1500);
   }, 16000);
 </script>
 </body>
