@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your Bag — Baked Bliss</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .cart-page { padding: 140px 0 80px; }
+    .cart-page-h1 { font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 40px; }
+
+    .cart-layout {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 40px;
+      align-items: start;
+    }
+
+    /* Cart items on page */
+    .cart-items-page .cart-item {
+      display: flex;
+      gap: 16px;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+    }
+    .cart-items-page .cart-item-img {
+      width: 80px;
+      height: 80px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .cart-items-page .cart-item-img img { height: 80px; object-fit: cover; }
+    .cart-items-page .cart-item-name {
+      font-family: var(--font-heading);
+      font-size: 1.05rem;
+      color: var(--cream);
+    }
+    .cart-items-page .cart-item-price { color: var(--gold); font-weight: 600; margin-top: 4px; font-size: 0.95rem; }
+    .cart-items-page .cart-item-qty { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+    .cart-items-page .qty-btn {
+      width: 30px;
+      height: 30px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--cream);
+      font-size: 1rem;
+      transition: all var(--transition);
+    }
+    .cart-items-page .qty-btn:hover { background: var(--gold); color: #000; border-color: var(--gold); }
+    .cart-items-page .cart-remove {
+      background: none;
+      color: var(--muted);
+      font-size: 1.3rem;
+      transition: color var(--transition);
+      margin-left: auto;
+    }
+    .cart-items-page .cart-remove:hover { color: #e55; }
+
+    /* Order options panels */
+    .options-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .options-panel h3 { font-family: var(--font-heading); font-size: 1.1rem; margin-bottom: 14px; }
+
+    /* Address / time fields */
+    .option-field { margin-top: 12px; }
+    .option-field label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+    .option-field input,
+    .option-field select {
+      width: 100%;
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--cream);
+      padding: 10px 12px;
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+    }
+    .option-field input:focus,
+    .option-field select:focus { outline: none; border-color: var(--gold); }
+    #address-field { display: none; }
+    #address-field.show { display: block; }
+    #pickup-time-field { display: block; }
+
+    /* Order summary panel */
+    .order-summary {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      position: sticky;
+      top: 100px;
+    }
+    .order-summary h3 { font-family: var(--font-heading); font-size: 1.3rem; margin-bottom: 20px; }
+    .summary-line { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.9rem; color: var(--muted); }
+    .summary-line.total {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-top: 8px;
+      font-family: var(--font-heading);
+      font-size: 1.2rem;
+      color: var(--cream);
+    }
+
+    @media (max-width: 900px) {
+      .cart-layout { grid-template-columns: 1fr; }
+      .order-summary { position: static; }
+    }
+  </style>
+</head>
+<body>
+<div id="navbar-root"></div>
+
+<section class="cart-page">
+  <div class="container">
+    <h1 class="cart-page-h1 fade-up">Your <span class="gold-text">Bag</span></h1>
+
+    <!-- Empty state -->
+    <div id="empty-state" style="display:none;text-align:center;padding:80px 0">
+      <div style="font-size:4rem;margin-bottom:16px" aria-hidden="true">🛍️</div>
+      <h2 style="font-family:var(--font-heading);font-size:1.8rem;color:var(--muted)">Your bag is empty</h2>
+      <a href="menu.html" class="btn-gold" style="display:inline-block;margin-top:24px">Browse Menu</a>
+    </div>
+
+    <!-- Cart layout (hidden when empty) -->
+    <div class="cart-layout" id="cart-layout">
+
+      <!-- LEFT: Options + Items -->
+      <div>
+
+        <!-- Delivery toggle -->
+        <div class="options-panel fade-up">
+          <h3>Pickup or Delivery?</h3>
+          <div class="delivery-toggle" role="group" aria-label="Order type">
+            <button class="delivery-opt active" id="opt-pickup">🏪 Pickup (Free)</button>
+            <button class="delivery-opt" id="opt-delivery">🚗 Delivery (+$5.00)</button>
+          </div>
+          <div id="address-field" class="option-field">
+            <label for="delivery-address">Delivery Address</label>
+            <input type="text" id="delivery-address" placeholder="123 Main St, Brooklyn, NY">
+          </div>
+          <div id="pickup-time-field" class="option-field">
+            <label for="pickup-time-sel">Preferred Pickup Time</label>
+            <select id="pickup-time-sel">
+              <option>ASAP (~20 min)</option>
+              <option>9:00 AM</option><option>9:30 AM</option><option>10:00 AM</option>
+              <option>10:30 AM</option><option>11:00 AM</option><option>12:00 PM</option>
+              <option>1:00 PM</option><option>2:00 PM</option><option>3:00 PM</option>
+              <option>4:00 PM</option><option>5:00 PM</option><option>6:00 PM</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Tip selector -->
+        <div class="options-panel fade-up">
+          <h3>Add a Tip <span aria-hidden="true">💛</span></h3>
+          <div class="tip-buttons" role="group" aria-label="Tip amount">
+            <button class="tip-btn" data-tip="10">10%</button>
+            <button class="tip-btn active" data-tip="15">15%</button>
+            <button class="tip-btn" data-tip="20">20%</button>
+            <button class="tip-btn" data-tip="custom">Custom</button>
+          </div>
+          <div id="custom-tip-field" style="display:none;margin-top:12px">
+            <input
+              type="number"
+              id="custom-tip-input"
+              placeholder="Enter tip amount $"
+              min="0"
+              step="0.50"
+              style="width:100%;background:var(--bg-primary);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--cream);padding:10px 12px;font-family:var(--font-body)"
+              aria-label="Custom tip amount in dollars"
+            >
+          </div>
+        </div>
+
+        <!-- Cart items list -->
+        <div class="cart-items-page" id="cart-items-page"></div>
+
+      </div>
+
+      <!-- RIGHT: Order summary -->
+      <div class="order-summary fade-up">
+        <h3>Order Summary</h3>
+        <div class="summary-line"><span>Subtotal</span><span id="s-subtotal">$0.00</span></div>
+        <div class="summary-line"><span>Delivery Fee</span><span id="s-delivery">Free</span></div>
+        <div class="summary-line"><span>Tip</span><span id="s-tip">$0.00</span></div>
+        <div class="summary-line"><span>Est. Tax (8%)</span><span id="s-tax">$0.00</span></div>
+        <div class="summary-line total"><span>Total</span><span id="s-total">$0.00</span></div>
+        <button
+          class="btn-gold"
+          style="width:100%;margin-top:20px;padding:14px;font-size:1rem;justify-content:center"
+          onclick="openCheckoutModal()"
+        >
+          Proceed to Checkout →
+        </button>
+        <a href="menu.html" style="display:block;text-align:center;margin-top:12px;color:var(--muted);font-size:0.85rem">
+          ← Continue Shopping
+        </a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================================================ -->
+<!-- CHECKOUT MODAL                                    -->
+<!-- ================================================ -->
+<div class="modal-overlay" id="checkout-modal" role="dialog" aria-modal="true" aria-label="Checkout">
+  <div class="modal-box">
+
+    <!-- Step indicators -->
+    <div class="modal-steps" aria-label="Checkout steps">
+      <div class="modal-step active" id="ms1"><div class="step-dot">1</div><div class="step-label">Review</div></div>
+      <div class="modal-step" id="ms2"><div class="step-dot">2</div><div class="step-label">Details</div></div>
+      <div class="modal-step" id="ms3"><div class="step-dot">3</div><div class="step-label">Payment</div></div>
+    </div>
+
+    <!-- Step 1: Review -->
+    <div class="modal-step-content active" id="msc1">
+      <h3 style="font-family:var(--font-heading);font-size:1.4rem;margin-bottom:20px">Review Your Order</h3>
+      <div id="modal-items" style="margin-bottom:20px;max-height:220px;overflow-y:auto"></div>
+      <div class="summary-line"><span>Subtotal</span><span id="m-subtotal"></span></div>
+      <div class="summary-line"><span>Delivery</span><span id="m-delivery"></span></div>
+      <div class="summary-line"><span>Tip</span><span id="m-tip"></span></div>
+      <div class="summary-line"><span>Tax (8%)</span><span id="m-tax"></span></div>
+      <div class="summary-line total"><span>Total</span><span id="m-total"></span></div>
+      <div class="modal-nav">
+        <button class="btn-outline" onclick="closeCheckoutModal()" style="flex:1">Cancel</button>
+        <button class="btn-gold" onclick="goStep(2)" style="flex:2;justify-content:center">Looks Good →</button>
+      </div>
+    </div>
+
+    <!-- Step 2: Details -->
+    <div class="modal-step-content" id="msc2">
+      <h3 style="font-family:var(--font-heading);font-size:1.4rem;margin-bottom:20px">Your Details</h3>
+      <div class="form-group">
+        <label for="f-name">Full Name</label>
+        <input type="text" id="f-name" placeholder="Jane Smith" autocomplete="name">
+      </div>
+      <div class="form-group">
+        <label for="f-phone">Phone Number</label>
+        <input type="tel" id="f-phone" placeholder="(555) 000-0000" autocomplete="tel">
+      </div>
+      <div class="form-group">
+        <label for="f-notes">Special Instructions</label>
+        <textarea
+          id="f-notes"
+          rows="3"
+          placeholder="Allergies, extra napkins, no nuts..."
+          style="width:100%;background:var(--bg-primary);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--cream);padding:12px 14px;font-family:var(--font-body);font-size:0.9rem;resize:vertical"
+        ></textarea>
+      </div>
+      <div class="modal-nav">
+        <button class="btn-outline" onclick="goStep(1)" style="flex:1">← Back</button>
+        <button class="btn-gold" onclick="goStep(3)" style="flex:2;justify-content:center">Continue to Payment →</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Payment -->
+    <div class="modal-step-content" id="msc3">
+      <h3 style="font-family:var(--font-heading);font-size:1.4rem;margin-bottom:8px">Payment</h3>
+      <p style="color:var(--muted);font-size:0.82rem;margin-bottom:20px">🔒 Secure demo checkout — no real charge will be made</p>
+      <div class="form-group">
+        <label for="f-cardholder">Cardholder Name</label>
+        <input type="text" id="f-cardholder" placeholder="Jane Smith" autocomplete="cc-name">
+      </div>
+      <div class="form-group">
+        <label for="f-cardnum">Card Number</label>
+        <input type="text" id="f-cardnum" placeholder="4242 4242 4242 4242" maxlength="19" autocomplete="cc-number">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="f-expiry">Expiry</label>
+          <input type="text" id="f-expiry" placeholder="MM/YY" maxlength="5" autocomplete="cc-exp">
+        </div>
+        <div class="form-group">
+          <label for="f-cvv">CVV</label>
+          <input type="text" id="f-cvv" placeholder="123" maxlength="3" autocomplete="cc-csc">
+        </div>
+      </div>
+      <div class="modal-nav">
+        <button class="btn-outline" onclick="goStep(2)" style="flex:1">← Back</button>
+        <button class="btn-gold" onclick="placeOrder()" style="flex:2;justify-content:center">
+          Place Order 🎉
+        </button>
+      </div>
+    </div>
+
+    <!-- Success screen -->
+    <div class="modal-step-content" id="msc-success">
+      <div class="success-screen">
+        <div class="success-icon" aria-hidden="true">🎉</div>
+        <h2>Order Placed!</h2>
+        <p style="color:var(--muted)">Your delicious treats are on their way to being baked.</p>
+        <div class="order-number" id="success-order-num" aria-live="polite">#BB-00000</div>
+        <p style="color:var(--muted);font-size:0.9rem;margin-bottom:24px">
+          Estimated ready: <strong style="color:var(--cream)">20–30 minutes</strong>
+        </p>
+        <a id="track-link" href="order-tracking.html" class="btn-gold" style="display:inline-block;margin-bottom:12px">
+          Track My Order →
+        </a>
+        <br>
+        <button class="btn-outline" onclick="closeCheckoutModal()" style="margin-top:8px">
+          Back to Menu
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="footer-root"></div>
+
+<!-- Script load order matters: main.js first, then components.js, then menu-data.js -->
+<script src="main.js"></script>
+<script src="components.js"></script>
+<script src="menu-data.js"></script>
+<script>
+  // ---- State ----
+  let deliveryMode = 'pickup';
+  let tipPct = 15; // percentage or 'custom'
+
+  // ---- Delivery Toggle ----
+  const optPickup = document.getElementById('opt-pickup');
+  const optDelivery = document.getElementById('opt-delivery');
+
+  optPickup.onclick = () => setDelivery('pickup');
+  optDelivery.onclick = () => setDelivery('delivery');
+
+  function setDelivery(mode) {
+    deliveryMode = mode;
+    optPickup.classList.toggle('active', mode === 'pickup');
+    optDelivery.classList.toggle('active', mode === 'delivery');
+    const addrField = document.getElementById('address-field');
+    const pickupField = document.getElementById('pickup-time-field');
+    if (mode === 'delivery') {
+      addrField.classList.add('show');
+      pickupField.style.display = 'none';
+    } else {
+      addrField.classList.remove('show');
+      pickupField.style.display = 'block';
+    }
+    updateTotals();
+  }
+
+  // ---- Tip Selector ----
+  document.querySelector('.tip-buttons').onclick = e => {
+    const btn = e.target.closest('.tip-btn[data-tip]');
+    if (!btn) return;
+    document.querySelectorAll('.tip-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const val = btn.dataset.tip;
+    tipPct = val === 'custom' ? 'custom' : parseInt(val);
+    const customField = document.getElementById('custom-tip-field');
+    customField.style.display = tipPct === 'custom' ? 'block' : 'none';
+    updateTotals();
+  };
+
+  document.getElementById('custom-tip-input').addEventListener('input', updateTotals);
+
+  function calcTip(subtotal) {
+    if (tipPct === 'custom') {
+      const v = parseFloat(document.getElementById('custom-tip-input').value);
+      return isNaN(v) || v < 0 ? 0 : v;
+    }
+    return subtotal * tipPct / 100;
+  }
+
+  // ---- Update order totals ----
+  function updateTotals() {
+    const subtotal = getCartTotal();
+    const delivery = deliveryMode === 'delivery' ? 5 : 0;
+    const tip = calcTip(subtotal);
+    const tax = subtotal * 0.08;
+    const total = subtotal + delivery + tip + tax;
+
+    document.getElementById('s-subtotal').textContent = '$' + subtotal.toFixed(2);
+    document.getElementById('s-delivery').textContent = delivery ? '$' + delivery.toFixed(2) : 'Free';
+    document.getElementById('s-tip').textContent = '$' + tip.toFixed(2);
+    document.getElementById('s-tax').textContent = '$' + tax.toFixed(2);
+    document.getElementById('s-total').textContent = '$' + total.toFixed(2);
+  }
+
+  // ---- Render cart items on page ----
+  function renderCartPage() {
+    const cart = getCart();
+    const layout = document.getElementById('cart-layout');
+    const emptyState = document.getElementById('empty-state');
+    const container = document.getElementById('cart-items-page');
+
+    if (cart.length === 0) {
+      layout.style.display = 'none';
+      emptyState.style.display = 'block';
+      return;
+    }
+    layout.style.display = 'grid';
+    emptyState.style.display = 'none';
+
+    container.innerHTML = cart.map(item => `
+      <div class="cart-item" data-id="${escapeHtml(item.id)}">
+        <div class="cart-item-img">
+          <img src="${escapeHtml(item.img)}" alt="${escapeHtml(item.name)}">
+        </div>
+        <div style="flex:1">
+          <div class="cart-item-name">${escapeHtml(item.name)}</div>
+          <div class="cart-item-price">$${(item.price * item.qty).toFixed(2)}</div>
+          <div class="cart-item-qty">
+            <button class="qty-btn" data-action="dec" data-id="${escapeHtml(item.id)}" aria-label="Decrease quantity">−</button>
+            <span aria-label="${item.qty} in cart">${item.qty}</span>
+            <button class="qty-btn" data-action="inc" data-id="${escapeHtml(item.id)}" aria-label="Increase quantity">+</button>
+          </div>
+        </div>
+        <button class="cart-remove" data-action="remove" data-id="${escapeHtml(item.id)}" aria-label="Remove ${escapeHtml(item.name)}">×</button>
+      </div>
+    `).join('');
+
+    updateTotals();
+  }
+
+  // Event delegation on cart items
+  document.getElementById('cart-items-page').onclick = e => {
+    const btn = e.target.closest('[data-action][data-id]');
+    if (!btn) return;
+    const id = btn.dataset.id;
+    const action = btn.dataset.action;
+    if (action === 'dec') { updateQty(id, -1); renderCartPage(); }
+    else if (action === 'inc') { updateQty(id, 1); renderCartPage(); }
+    else if (action === 'remove') { removeFromCart(id); renderCartPage(); }
+  };
+
+  // ---- Checkout Modal ----
+  function openCheckoutModal() {
+    const cart = getCart();
+    if (cart.length === 0) return;
+
+    const subtotal = getCartTotal();
+    const delivery = deliveryMode === 'delivery' ? 5 : 0;
+    const tip = calcTip(subtotal);
+    const tax = subtotal * 0.08;
+    const total = subtotal + delivery + tip + tax;
+
+    // Populate review step
+    document.getElementById('modal-items').innerHTML = cart.map(i =>
+      `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:0.88rem">
+        <span>${escapeHtml(i.name)} <span style="color:var(--muted)">×${i.qty}</span></span>
+        <span style="color:var(--gold)">$${(i.price * i.qty).toFixed(2)}</span>
+      </div>`
+    ).join('');
+
+    document.getElementById('m-subtotal').textContent = '$' + subtotal.toFixed(2);
+    document.getElementById('m-delivery').textContent = delivery ? '$' + delivery.toFixed(2) : 'Free';
+    document.getElementById('m-tip').textContent = '$' + tip.toFixed(2);
+    document.getElementById('m-tax').textContent = '$' + tax.toFixed(2);
+    document.getElementById('m-total').textContent = '$' + total.toFixed(2);
+
+    document.getElementById('checkout-modal').classList.add('show');
+    goStep(1);
+  }
+
+  function closeCheckoutModal() {
+    document.getElementById('checkout-modal').classList.remove('show');
+  }
+
+  function goStep(n) {
+    [1, 2, 3].forEach(i => {
+      const stepEl = document.getElementById('ms' + i);
+      const contentEl = document.getElementById('msc' + i);
+      stepEl.className = 'modal-step' + (i < n ? ' done' : i === n ? ' active' : '');
+      contentEl.className = 'modal-step-content' + (i === n ? ' active' : '');
+    });
+    document.getElementById('msc-success').className = 'modal-step-content';
+  }
+
+  function placeOrder() {
+    const orderNum = 'BB-' + Math.floor(10000 + Math.random() * 90000);
+    const numEl = document.getElementById('success-order-num');
+    const linkEl = document.getElementById('track-link');
+    numEl.textContent = '#' + orderNum;
+    linkEl.href = 'order-tracking.html?order=' + encodeURIComponent(orderNum);
+
+    // Show success step
+    [1, 2, 3].forEach(i => {
+      document.getElementById('ms' + i).className = 'modal-step done';
+      document.getElementById('msc' + i).className = 'modal-step-content';
+    });
+    document.getElementById('msc-success').classList.add('active');
+
+    launchConfetti();
+    saveCart([]);
+    updateCartBadge();
+    setTimeout(renderCartPage, 200); // brief delay so user sees success first
+  }
+
+  // Card input formatters
+  document.getElementById('f-cardnum').addEventListener('input', function() {
+    let v = this.value.replace(/\D/g, '').substring(0, 16);
+    this.value = v.replace(/(.{4})/g, '$1 ').trim();
+  });
+  document.getElementById('f-expiry').addEventListener('input', function() {
+    let v = this.value.replace(/\D/g, '').substring(0, 4);
+    if (v.length >= 2) v = v.substring(0, 2) + '/' + v.substring(2);
+    this.value = v;
+  });
+
+  // Close modal on overlay click
+  document.getElementById('checkout-modal').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeCheckoutModal();
+  });
+
+  // Close modal on Escape
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && document.getElementById('checkout-modal').classList.contains('show')) {
+      closeCheckoutModal();
+    }
+  });
+
+  // ---- Init ----
+  renderCartPage();
+</script>
+</body>
+</html>
