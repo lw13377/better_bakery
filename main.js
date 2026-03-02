@@ -33,6 +33,7 @@ function updateQty(id, delta) {
   if (!item) return;
   item.qty = Math.max(1, item.qty + delta);
   saveCart(cart);
+  updateCartBadge();
 }
 
 function getCartTotal() {
@@ -71,6 +72,10 @@ function closeCart() {
   document.getElementById('cart-overlay')?.classList.remove('show');
 }
 
+function escapeHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
 function renderCartSidebar() {
   const items = getCart();
   const container = document.getElementById('cart-items');
@@ -89,20 +94,31 @@ function renderCartSidebar() {
 
   if (footer) footer.style.display = 'block';
   container.innerHTML = items.map(item => `
-    <div class="cart-item" data-id="${item.id}">
-      <div class="cart-item-img"><img src="${item.img}" alt="${item.name}" style="height:60px"></div>
+    <div class="cart-item" data-id="${escapeHtml(item.id)}">
+      <div class="cart-item-img"><img src="${escapeHtml(item.img)}" alt="${escapeHtml(item.name)}" style="height:60px"></div>
       <div class="cart-item-info">
-        <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-name">${escapeHtml(item.name)}</div>
         <div class="cart-item-price">$${(item.price * item.qty).toFixed(2)}</div>
         <div class="cart-item-qty">
-          <button class="qty-btn" onclick="changeQty('${item.id}',-1)">−</button>
+          <button class="qty-btn" data-action="dec" data-id="${escapeHtml(item.id)}">−</button>
           <span class="qty-num">${item.qty}</span>
-          <button class="qty-btn" onclick="changeQty('${item.id}',1)">+</button>
+          <button class="qty-btn" data-action="inc" data-id="${escapeHtml(item.id)}">+</button>
         </div>
       </div>
-      <button class="cart-remove" onclick="removeItem('${item.id}')">×</button>
+      <button class="cart-remove" data-action="remove" data-id="${escapeHtml(item.id)}">×</button>
     </div>
   `).join('');
+
+  // Event delegation - attach once on container
+  container.onclick = (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const id = btn.dataset.id;
+    const action = btn.dataset.action;
+    if (action === 'dec') { updateQty(id, -1); renderCartSidebar(); }
+    else if (action === 'inc') { updateQty(id, 1); renderCartSidebar(); }
+    else if (action === 'remove') { removeFromCart(id); renderCartSidebar(); }
+  };
 
   const subtotal = getCartTotal();
   const subtotalEl = document.getElementById('cart-subtotal');
@@ -111,14 +127,8 @@ function renderCartSidebar() {
   if (grandEl) grandEl.textContent = `$${subtotal.toFixed(2)}`;
 }
 
-window.changeQty = function(id, delta) {
-  updateQty(id, delta);
-  renderCartSidebar();
-};
-window.removeItem = function(id) {
-  removeFromCart(id);
-  renderCartSidebar();
-};
+window.changeQty = function(id, delta) { updateQty(id, delta); renderCartSidebar(); };
+window.removeItem = function(id) { removeFromCart(id); renderCartSidebar(); };
 
 // ---- Navbar Scroll ----
 function initNavbar() {
