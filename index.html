@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Baked Bliss — Artisan Bakery</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ---- Hero ---- */
+    #hero {
+      min-height: 100vh;
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: url('https://images.unsplash.com/photo-1509440159596-0249088772ff?w=1600&q=85') center/cover no-repeat;
+      overflow: hidden;
+    }
+    #hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(20, 12, 8, 0.62);
+    }
+    .hero-icons {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .hero-icon {
+      position: absolute;
+      opacity: 0.18;
+      animation: float 6s ease-in-out infinite;
+    }
+    .hero-icon:nth-child(1) { top: 10%; left: 4%; animation-delay: 0s; }
+    .hero-icon:nth-child(2) { top: 8%; right: 6%; animation-delay: 1.5s; }
+    .hero-icon:nth-child(3) { bottom: 12%; right: 4%; animation-delay: 3s; }
+    .hero-icon:nth-child(4) { bottom: 15%; left: 6%; animation-delay: 4.5s; }
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-18px) rotate(5deg); }
+    }
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      padding: 120px 60px 160px;
+      max-width: 700px;
+    }
+    .hero-badge {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 32px;
+      line-height: 1.3;
+    }
+    .hero-badge small {
+      display: block;
+      font-size: 0.65rem;
+      color: var(--cream);
+      margin-top: 4px;
+      letter-spacing: 0.2em;
+    }
+    .hero-h1 {
+      font-size: clamp(3rem, 7vw, 5.5rem);
+      font-weight: 900;
+      line-height: 1.05;
+      color: var(--cream);
+      margin-bottom: 16px;
+    }
+    .hero-sub {
+      font-size: 1.2rem;
+      color: var(--text);
+      margin-bottom: 40px;
+    }
+    .hero-cta-group {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .hero-bottom-btns {
+      position: absolute;
+      bottom: 48px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 16px;
+      z-index: 1;
+      white-space: nowrap;
+    }
+    /* ---- Sections ---- */
+    #featured { padding: 80px 0; }
+    #about { padding: 80px 0; }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+    .about-img {
+      border-radius: var(--radius);
+      height: 480px;
+      object-fit: cover;
+    }
+    .about-text h2 { font-size: 2.5rem; margin-bottom: 16px; }
+    .about-text p { color: var(--muted); line-height: 1.9; margin-bottom: 16px; }
+    #why { padding: 80px 0; text-align: center; }
+    .why-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      margin-top: 48px;
+    }
+    .why-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 40px 28px;
+      transition: transform var(--transition), border-color var(--transition);
+    }
+    .why-card:hover { transform: translateY(-6px); border-color: var(--gold); }
+    .why-icon { font-size: 2.5rem; margin-bottom: 16px; }
+    .why-card h3 { font-family: var(--font-heading); font-size: 1.3rem; margin-bottom: 8px; }
+    .why-card p { color: var(--muted); font-size: 0.9rem; }
+    #testimonials { padding: 80px 0; }
+    .testi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      margin-top: 48px;
+    }
+    .testi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+    }
+    .testi-stars { color: var(--gold); font-size: 1.1rem; margin-bottom: 12px; }
+    .testi-text { color: var(--text); font-style: italic; line-height: 1.7; margin-bottom: 16px; }
+    .testi-author { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
+    #newsletter {
+      background: var(--bg-secondary);
+      padding: 80px 40px;
+      text-align: center;
+      border-radius: var(--radius);
+      margin: 60px 0;
+    }
+    .newsletter-form {
+      display: flex;
+      max-width: 480px;
+      margin: 24px auto 0;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .newsletter-form input {
+      flex: 1;
+      background: #1a1a1a;
+      border: 1px solid var(--border);
+      border-right: none;
+      color: var(--cream);
+      padding: 14px 18px;
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+    }
+    .newsletter-form input:focus { outline: none; border-color: var(--gold); }
+    @media (max-width: 768px) {
+      .about-grid { grid-template-columns: 1fr; }
+      .why-grid, .testi-grid { grid-template-columns: 1fr; }
+      .hero-content { padding: 100px 24px 140px; }
+      .hero-bottom-btns { flex-direction: column; align-items: center; bottom: 24px; }
+    }
+  </style>
+</head>
+<body>
+<div id="navbar-root"></div>
+
+<!-- HERO -->
+<section id="hero" aria-label="Hero banner">
+  <div class="hero-icons" aria-hidden="true">
+    <!-- Wheat icon -->
+    <svg class="hero-icon" width="120" height="120" viewBox="0 0 120 120" fill="none" stroke="#d4a017" stroke-width="1.5">
+      <line x1="60" y1="100" x2="60" y2="20"/>
+      <ellipse cx="60" cy="35" rx="10" ry="16" transform="rotate(-20 60 35)"/>
+      <ellipse cx="60" cy="35" rx="10" ry="16" transform="rotate(20 60 35)"/>
+      <ellipse cx="60" cy="55" rx="10" ry="16" transform="rotate(-20 60 55)"/>
+      <ellipse cx="60" cy="55" rx="10" ry="16" transform="rotate(20 60 55)"/>
+    </svg>
+    <!-- Croissant icon -->
+    <svg class="hero-icon" width="100" height="100" viewBox="0 0 100 100" fill="none" stroke="#d4a017" stroke-width="1.5">
+      <path d="M20 70 Q15 40 40 25 Q65 15 80 35 Q90 55 75 75 Q60 90 40 85 Q20 78 20 70Z"/>
+      <path d="M35 30 Q50 20 65 30"/>
+      <path d="M25 65 Q35 55 50 60"/>
+    </svg>
+    <!-- Cupcake icon -->
+    <svg class="hero-icon" width="90" height="90" viewBox="0 0 90 90" fill="none" stroke="#d4a017" stroke-width="1.5">
+      <rect x="25" y="55" width="40" height="25" rx="4"/>
+      <path d="M20 55 Q30 30 45 28 Q60 30 70 55Z"/>
+      <path d="M35 28 Q40 15 45 13 Q50 15 55 28"/>
+      <circle cx="45" cy="12" r="5"/>
+    </svg>
+    <!-- Bread loaf icon -->
+    <svg class="hero-icon" width="110" height="80" viewBox="0 0 110 80" fill="none" stroke="#d4a017" stroke-width="1.5">
+      <rect x="10" y="40" width="90" height="30" rx="6"/>
+      <path d="M10 40 Q20 10 55 10 Q90 10 100 40"/>
+      <path d="M30 40 Q35 25 55 23 Q75 25 80 40"/>
+    </svg>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      FRESHLY<br>BAKED<br>DAILY!
+      <small>★ ★ ★</small>
+    </div>
+    <h1 class="hero-h1">Experience <span class="gold-text">Sweet</span> Perfection</h1>
+    <p class="hero-sub">Artisan Breads &amp; Daily Delights</p>
+    <div class="hero-cta-group">
+      <a href="menu.html" class="btn-gold">Order Now</a>
+      <a href="menu.html" class="btn-outline">Explore Menu</a>
+    </div>
+  </div>
+
+  <div class="hero-bottom-btns">
+    <a href="menu.html" class="btn-gold">Shop All Bakes</a>
+    <a href="gallery.html" class="btn-outline">View Gallery</a>
+  </div>
+</section>
+
+<!-- FEATURED -->
+<section id="featured">
+  <div class="container">
+    <h2 class="section-title fade-up">Our <span class="gold-text">Bestsellers</span></h2>
+    <p class="section-sub fade-up">Freshly baked and customer-approved</p>
+    <div class="menu-grid" id="featured-grid"></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="container">
+    <div class="about-grid">
+      <img
+        src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=800&q=85"
+        alt="Baker crafting fresh bread"
+        class="about-img fade-up"
+      >
+      <div class="about-text fade-up">
+        <h2 class="section-title">Baked with <span class="gold-text">Love</span></h2>
+        <p>Welcome to Baked Bliss — where every loaf, croissant, and cupcake is made from scratch using time-honored recipes and the finest ingredients. Our bakers arrive before dawn so you wake up to something wonderful.</p>
+        <p>We believe great bread takes time. That's why we slow-ferment our sourdoughs, hand-laminate our croissants, and never cut corners on flavor. From our kitchen to your table — made with care, every single day.</p>
+        <a href="menu.html" class="btn-gold" style="margin-top: 8px;">See Our Menu</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section id="why">
+  <div class="container">
+    <h2 class="section-title fade-up">Why <span class="gold-text">Baked Bliss?</span></h2>
+    <p class="section-sub fade-up">We take pride in every crumb</p>
+    <div class="why-grid">
+      <div class="why-card fade-up">
+        <div class="why-icon" aria-hidden="true">🌅</div>
+        <h3>Freshly Baked Daily</h3>
+        <p>Everything on our menu is baked fresh each morning. No day-old bread, ever.</p>
+      </div>
+      <div class="why-card fade-up">
+        <div class="why-icon" aria-hidden="true">🌾</div>
+        <h3>Premium Ingredients</h3>
+        <p>We source locally-milled flour, grass-fed butter, and seasonal fruits from regional farms.</p>
+      </div>
+      <div class="why-card fade-up">
+        <div class="why-icon" aria-hidden="true">💛</div>
+        <h3>Made to Order</h3>
+        <p>Custom cakes, personalized boxes, and catering available for your special occasions.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="container">
+    <h2 class="section-title fade-up">What People <span class="gold-text">Say</span></h2>
+    <p class="section-sub fade-up">Over 2,000 five-star reviews</p>
+    <div class="testi-grid">
+      <div class="testi-card fade-up">
+        <div class="testi-stars" aria-label="5 stars">★★★★★</div>
+        <p class="testi-text">"The sourdough is unreal. I've been to Paris and this rivals anything I had there. My Saturday morning ritual now."</p>
+        <div class="testi-author">— Sofia M., Brooklyn</div>
+      </div>
+      <div class="testi-card fade-up">
+        <div class="testi-stars" aria-label="5 stars">★★★★★</div>
+        <p class="testi-text">"Ordered a custom birthday cake and it was absolutely stunning. Tasted even better than it looked. Will be back every time!"</p>
+        <div class="testi-author">— James T., Manhattan</div>
+      </div>
+      <div class="testi-card fade-up">
+        <div class="testi-stars" aria-label="5 stars">★★★★★</div>
+        <p class="testi-text">"The almond croissant is life-changing. Buttery, flaky, perfectly golden. My coworkers are completely obsessed."</p>
+        <div class="testi-author">— Priya R., Hoboken</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<div class="container">
+  <section id="newsletter" class="fade-up">
+    <h2 class="section-title">Stay in the <span class="gold-text">Loop</span></h2>
+    <p style="color: var(--muted)">Get weekly specials, new flavors, and exclusive offers delivered to your inbox.</p>
+    <form class="newsletter-form" onsubmit="handleNewsletter(event)">
+      <input type="email" placeholder="your@email.com" aria-label="Email address" required>
+      <button class="btn-gold" type="submit">Subscribe</button>
+    </form>
+  </section>
+</div>
+
+<div id="footer-root"></div>
+
+<script src="main.js"></script>
+<script src="components.js"></script>
+<script src="menu-data.js"></script>
+<script>
+  // Render 4 featured items from MENU_DATA (items at specific interesting indices)
+  function renderFeatured() {
+    if (typeof MENU_DATA === 'undefined') return;
+    // Pick one from each of first 4 categories for variety
+    const picks = [0, 6, 12, 18]; // sourdough, classic croissant, choc lava, vanilla cupcake
+    const grid = document.getElementById('featured-grid');
+    if (!grid) return;
+    grid.innerHTML = picks.map(idx => {
+      const item = MENU_DATA[idx];
+      if (!item) return '';
+      return `
+        <div class="menu-card fade-up">
+          <div class="menu-card-img">
+            <img src="${item.img}" alt="${item.name}" loading="lazy">
+          </div>
+          <div class="menu-card-body">
+            <div class="menu-card-category">${item.category}</div>
+            <div class="menu-card-name">${item.name}</div>
+            <div class="menu-card-desc">${item.desc}</div>
+            <div class="menu-card-footer">
+              <span class="menu-card-price">$${item.price.toFixed(2)}</span>
+              <button class="btn-add" data-idx="${idx}">Add to Bag</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    // Event delegation for add-to-bag buttons
+    grid.addEventListener('click', e => {
+      const btn = e.target.closest('.btn-add[data-idx]');
+      if (!btn) return;
+      const item = MENU_DATA[parseInt(btn.dataset.idx)];
+      if (!item) return;
+      addToCart(item);
+      btn.classList.add('added');
+      btn.textContent = '✓ Added';
+      setTimeout(() => {
+        btn.classList.remove('added');
+        btn.textContent = 'Add to Bag';
+      }, 1800);
+      openCart();
+    });
+
+    // Re-init scroll animations for dynamically added cards
+    if (typeof initScrollAnimations === 'function') initScrollAnimations();
+  }
+
+  function handleNewsletter(e) {
+    e.preventDefault();
+    const input = e.target.querySelector('input[type="email"]');
+    const btn = e.target.querySelector('button');
+    btn.textContent = '✓ Subscribed!';
+    btn.style.background = '#2d7a3a';
+    input.value = '';
+    setTimeout(() => {
+      btn.textContent = 'Subscribe';
+      btn.style.background = '';
+    }, 3000);
+  }
+
+  // Init
+  renderFeatured();
+</script>
+</body>
+</html>
