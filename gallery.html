@@ -73,6 +73,7 @@
   ];
 
   let lbIdx = 0;
+  let lbTrigger = null; // element that opened the lightbox (for focus return)
 
   // Render gallery
   const grid = document.getElementById('gallery-grid');
@@ -92,6 +93,7 @@
   grid.onclick = e => {
     const fig = e.target.closest('figure[data-idx]');
     if (!fig) return;
+    lbTrigger = fig;
     openLightbox(parseInt(fig.dataset.idx));
   };
   grid.onkeydown = e => {
@@ -99,6 +101,7 @@
     const fig = e.target.closest('figure[data-idx]');
     if (!fig) return;
     e.preventDefault();
+    lbTrigger = fig;
     openLightbox(parseInt(fig.dataset.idx));
   };
 
@@ -116,6 +119,11 @@
   function closeLightbox() {
     document.getElementById('lightbox').classList.remove('open');
     document.body.style.overflow = '';
+    // Return focus to the element that triggered the lightbox
+    if (lbTrigger) {
+      lbTrigger.focus();
+      lbTrigger = null;
+    }
   }
 
   document.getElementById('lb-close').onclick = closeLightbox;
@@ -127,14 +135,15 @@
     if (e.target === e.currentTarget) closeLightbox();
   };
 
-  // Keyboard navigation
-  document.addEventListener('keydown', e => {
+  // Named keyboard handler so it can be properly referenced
+  function handleLightboxKey(e) {
     const lb = document.getElementById('lightbox');
     if (!lb.classList.contains('open')) return;
     if (e.key === 'ArrowLeft') openLightbox((lbIdx - 1 + GALLERY_IMGS.length) % GALLERY_IMGS.length);
     else if (e.key === 'ArrowRight') openLightbox((lbIdx + 1) % GALLERY_IMGS.length);
     else if (e.key === 'Escape') closeLightbox();
-  });
+  }
+  document.addEventListener('keydown', handleLightboxKey);
 </script>
 </body>
 </html>

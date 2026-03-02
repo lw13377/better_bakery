@@ -412,9 +412,9 @@
           <div class="cart-item-name">${escapeHtml(item.name)}</div>
           <div class="cart-item-price">$${(item.price * item.qty).toFixed(2)}</div>
           <div class="cart-item-qty">
-            <button class="qty-btn" data-action="dec" data-id="${escapeHtml(item.id)}" aria-label="Decrease quantity">−</button>
+            <button class="qty-btn" data-action="dec" data-id="${escapeHtml(item.id)}" aria-label="Decrease quantity of ${escapeHtml(item.name)}">−</button>
             <span aria-label="${item.qty} in cart">${item.qty}</span>
-            <button class="qty-btn" data-action="inc" data-id="${escapeHtml(item.id)}" aria-label="Increase quantity">+</button>
+            <button class="qty-btn" data-action="inc" data-id="${escapeHtml(item.id)}" aria-label="Increase quantity of ${escapeHtml(item.name)}">+</button>
           </div>
         </div>
         <button class="cart-remove" data-action="remove" data-id="${escapeHtml(item.id)}" aria-label="Remove ${escapeHtml(item.name)}">×</button>
