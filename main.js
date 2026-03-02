@@ -173,3 +173,7 @@ window.removeFromCart = removeFromCart;
 window.updateCartBadge = updateCartBadge;
 window.renderCartSidebar = renderCartSidebar;
 window.initScrollAnimations = initScrollAnimations;
+window.getCartCount = getCartCount;
+window.saveCart = saveCart;
+window.animateBadge = animateBadge;
+window.initNavbar = initNavbar;
