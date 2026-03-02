@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gallery — Baked Bliss</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .gallery-hero {
+      padding: 140px 0 60px;
+      text-align: center;
+      background: linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+    }
+    .gallery-hero h1 { font-size: clamp(2.5rem, 5vw, 4rem); }
+    .gallery-section { padding: 60px 0 100px; }
+  </style>
+</head>
+<body>
+<div id="navbar-root"></div>
+
+<section class="gallery-hero">
+  <div class="container">
+    <h1 class="fade-up">Our <span class="gold-text">Gallery</span></h1>
+    <p class="section-sub fade-up" style="margin-bottom: 0">
+      A taste for the eyes — straight from our kitchen
+    </p>
+  </div>
+</section>
+
+<section class="gallery-section">
+  <div class="container">
+    <div class="gallery-grid" id="gallery-grid" role="list"></div>
+  </div>
+</section>
+
+<!-- Lightbox -->
+<div
+  class="lightbox"
+  id="lightbox"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Photo lightbox"
+>
+  <button class="lightbox-close" id="lb-close" aria-label="Close lightbox">×</button>
+  <button class="lightbox-prev" id="lb-prev" aria-label="Previous photo">‹</button>
+  <img id="lb-img" src="" alt="" style="width:auto">
+  <button class="lightbox-next" id="lb-next" aria-label="Next photo">›</button>
+</div>
+
+<div id="footer-root"></div>
+
+<!-- Script load order matters: main.js first, then components.js -->
+<script src="main.js"></script>
+<script src="components.js"></script>
+<script>
+  const GALLERY_IMGS = [
+    { src: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=800&q=85', alt: 'Artisan bread spread with coffee' },
+    { src: 'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=800&q=85', alt: 'Golden croissants on a tray' },
+    { src: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=800&q=85', alt: 'Layered chocolate cake' },
+    { src: 'https://images.unsplash.com/photo-1614707267537-b85aaf00c4b7?w=800&q=85', alt: 'Decorated vanilla cupcakes' },
+    { src: 'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=800&q=85', alt: 'Chocolate chip cookies' },
+    { src: 'https://images.unsplash.com/photo-1549931319-a545dcf3bc73?w=800&q=85', alt: 'Fresh baguettes in a basket' },
+    { src: 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=800&q=85', alt: 'Baker kneading dough' },
+    { src: 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=800&q=85', alt: 'Strawberry shortcake slice' },
+    { src: 'https://images.unsplash.com/photo-1530610476181-d83430b64dcd?w=800&q=85', alt: 'Almond croissant close-up' },
+    { src: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=800&q=85', alt: 'Latte and pastry on a table' },
+    { src: 'https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=800&q=85', alt: 'Tiramisu dessert' },
+    { src: 'https://images.unsplash.com/photo-1587668178277-295251f900ce?w=800&q=85', alt: 'Colorful decorated cupcakes' },
+    { src: 'https://images.unsplash.com/photo-1519915028121-7d3463d20b13?w=800&q=85', alt: 'Lemon tart with glazed top' },
+    { src: 'https://images.unsplash.com/photo-1564355808539-22fda35bed7e?w=800&q=85', alt: 'Fudge brownies on parchment' },
+    { src: 'https://images.unsplash.com/photo-1598373182133-52452f7691ef?w=800&q=85', alt: 'Whole wheat loaf cooling' },
+    { src: 'https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?w=800&q=85', alt: 'Espresso shot with crema' },
+  ];
+
+  let lbIdx = 0;
+
+  // Render gallery
+  const grid = document.getElementById('gallery-grid');
+  grid.innerHTML = GALLERY_IMGS.map((img, i) => `
+    <figure
+      role="listitem"
+      tabindex="0"
+      aria-label="${escapeHtml(img.alt)}"
+      data-idx="${i}"
+      style="cursor:pointer"
+    >
+      <img src="${escapeHtml(img.src)}" alt="${escapeHtml(img.alt)}" loading="lazy">
+    </figure>
+  `).join('');
+
+  // Open lightbox via event delegation
+  grid.onclick = e => {
+    const fig = e.target.closest('figure[data-idx]');
+    if (!fig) return;
+    openLightbox(parseInt(fig.dataset.idx));
+  };
+  grid.onkeydown = e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const fig = e.target.closest('figure[data-idx]');
+    if (!fig) return;
+    e.preventDefault();
+    openLightbox(parseInt(fig.dataset.idx));
+  };
+
+  function openLightbox(i) {
+    lbIdx = i;
+    const lb = document.getElementById('lightbox');
+    const img = document.getElementById('lb-img');
+    img.src = GALLERY_IMGS[i].src;
+    img.alt = GALLERY_IMGS[i].alt;
+    lb.classList.add('open');
+    document.getElementById('lb-close').focus();
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  document.getElementById('lb-close').onclick = closeLightbox;
+  document.getElementById('lb-prev').onclick = () => openLightbox((lbIdx - 1 + GALLERY_IMGS.length) % GALLERY_IMGS.length);
+  document.getElementById('lb-next').onclick = () => openLightbox((lbIdx + 1) % GALLERY_IMGS.length);
+
+  // Close on overlay click (click outside image)
+  document.getElementById('lightbox').onclick = e => {
+    if (e.target === e.currentTarget) closeLightbox();
+  };
+
+  // Keyboard navigation
+  document.addEventListener('keydown', e => {
+    const lb = document.getElementById('lightbox');
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'ArrowLeft') openLightbox((lbIdx - 1 + GALLERY_IMGS.length) % GALLERY_IMGS.length);
+    else if (e.key === 'ArrowRight') openLightbox((lbIdx + 1) % GALLERY_IMGS.length);
+    else if (e.key === 'Escape') closeLightbox();
+  });
+</script>
+</body>
+</html>
