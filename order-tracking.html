@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Order Tracking — Baked Bliss</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .tracking-page { padding: 140px 0 80px; }
+
+    .tracking-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 48px;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .tracking-card h1 { font-size: clamp(1.8rem, 3.5vw, 2.5rem); margin-bottom: 6px; }
+    .tracking-order-num { color: var(--gold); font-size: 1rem; font-weight: 600; margin-bottom: 32px; }
+
+    .eta-bar {
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 40px;
+    }
+    .eta-label { color: var(--muted); font-size: 0.85rem; margin-bottom: 4px; }
+    .eta-time {
+      font-family: var(--font-heading);
+      font-size: 1.6rem;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+    #status-text { font-weight: 600; color: var(--cream); font-size: 1rem; }
+
+    @media (max-width: 600px) {
+      .tracking-card { padding: 28px 20px; }
+    }
+  </style>
+</head>
+<body>
+<div id="navbar-root"></div>
+
+<section class="tracking-page">
+  <div class="container">
+    <div class="tracking-card fade-up">
+      <h1>Order <span class="gold-text">Tracking</span></h1>
+      <p class="tracking-order-num" id="order-display" aria-live="polite">Loading order…</p>
+
+      <!-- ETA bar -->
+      <div class="eta-bar">
+        <div>
+          <div class="eta-label">Estimated Ready In</div>
+          <div class="eta-time" id="countdown" aria-live="off">20:00</div>
+        </div>
+        <div style="text-align:right">
+          <div class="eta-label">Current Status</div>
+          <div id="status-text">Baking...</div>
+        </div>
+      </div>
+
+      <!-- Tracking steps -->
+      <div class="tracking-steps" role="list">
+
+        <div class="track-step done" id="step-received" role="listitem">
+          <div class="track-dot" aria-hidden="true">✓</div>
+          <div class="track-info">
+            <h3>Order Received</h3>
+            <p>We've got your order and it's in the queue!</p>
+          </div>
+        </div>
+
+        <div class="track-step active" id="step-baking" role="listitem">
+          <div class="track-dot" aria-hidden="true">🔥</div>
+          <div class="track-info">
+            <h3>Baking in Progress</h3>
+            <p>Our bakers are working their magic right now.</p>
+          </div>
+        </div>
+
+        <div class="track-step" id="step-ready" role="listitem">
+          <div class="track-dot" aria-hidden="true">📦</div>
+          <div class="track-info">
+            <h3>Ready for Pickup</h3>
+            <p>Your order is packed and waiting for you.</p>
+          </div>
+        </div>
+
+        <div class="track-step" id="step-done" role="listitem">
+          <div class="track-dot" aria-hidden="true">🎉</div>
+          <div class="track-info">
+            <h3>Picked Up / Delivered</h3>
+            <p>Enjoy your Baked Bliss treats!</p>
+          </div>
+        </div>
+
+      </div>
+
+      <div style="text-align:center;margin-top:40px">
+        <a href="menu.html" class="btn-gold">Order More →</a>
+        <br>
+        <a href="index.html" style="display:block;margin-top:12px;color:var(--muted);font-size:0.85rem">
+          ← Back to Home
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="footer-root"></div>
+
+<!-- Script load order matters: main.js first, then components.js -->
+<script src="main.js"></script>
+<script src="components.js"></script>
+<script>
+  // ---- Parse order number from URL ----
+  const params = new URLSearchParams(window.location.search);
+  const rawOrder = params.get('order');
+  const orderNum = rawOrder ? decodeURIComponent(rawOrder) : 'BB-00000';
+  document.getElementById('order-display').textContent = 'Order #' + orderNum;
+
+  // ---- Countdown timer (20 min demo) ----
+  let secsLeft = 20 * 60;
+
+  function formatTime(secs) {
+    const m = Math.floor(secs / 60).toString().padStart(2, '0');
+    const s = (secs % 60).toString().padStart(2, '0');
+    return m + ':' + s;
+  }
+
+  const countdownEl = document.getElementById('countdown');
+  countdownEl.textContent = formatTime(secsLeft);
+
+  const timerInterval = setInterval(() => {
+    if (secsLeft > 0) secsLeft--;
+    countdownEl.textContent = formatTime(secsLeft);
+    if (secsLeft === 0) {
+      clearInterval(timerInterval);
+      countdownEl.textContent = 'Ready!';
+    }
+  }, 1000);
+
+  // ---- Step advancement (demo) ----
+  function setStepDone(stepEl) {
+    stepEl.className = 'track-step done';
+    stepEl.querySelector('.track-dot').textContent = '✓';
+  }
+
+  function setStepActive(stepEl) {
+    stepEl.className = 'track-step active';
+  }
+
+  // Step 2 → 3: after 8 seconds
+  setTimeout(() => {
+    setStepDone(document.getElementById('step-baking'));
+    setStepActive(document.getElementById('step-ready'));
+    const statusEl = document.getElementById('status-text');
+    statusEl.textContent = 'Ready for Pickup!';
+    statusEl.style.color = 'var(--gold)';
+  }, 8000);
+
+  // Step 3 → 4: after 16 seconds
+  setTimeout(() => {
+    setStepDone(document.getElementById('step-ready'));
+    setStepDone(document.getElementById('step-done'));
+    const statusEl = document.getElementById('status-text');
+    statusEl.textContent = 'Delivered! Enjoy 🎉';
+    statusEl.style.color = 'var(--gold-light)';
+  }, 16000);
+</script>
+</body>
+</html>
